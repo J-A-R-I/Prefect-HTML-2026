@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth antialiased bg-[#030303]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Web Architecture | The Bible</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gold: { 400: '#D4AF37', 500: '#B5952F', 900: '#3E330D' },
+                        obsidian: '#050505',
+                        panel: '#0a0a0a',
+                        surface: '#111',
+                    },
+                    typography: {
+                        DEFAULT: {
+                            css: {
+                                color: '#9ca3af',
+                                strong: { color: '#D4AF37' },
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        .code-block::-webkit-scrollbar { height: 8px; background: #000; }
+        .code-block::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+        /* Decoder Styling */
+        .decoder-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        @media(min-width: 1280px) {
+            .decoder-row { flex-direction: row; gap: 1.5rem; }
+        }
+        .decoder-row:last-child { border-bottom: none; }
+        .decoder-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #60a5fa; /* Blue-400 */
+            flex-shrink: 0;
+            min-width: 160px;
+            padding-top: 2px;
+        }
+        .decoder-desc {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            line-height: 1.6;
+            width: 100%;
+        }
+        .decoder-desc strong { color: #D4AF37; font-weight: 500; }
+    </style>
+</head>
+<body class="text-gray-400 font-sans selection:bg-gold-400 selection:text-black flex flex-col lg:flex-row min-h-screen">
+
+<nav class="lg:w-80 lg:h-screen lg:fixed bg-obsidian border-r border-white/5 flex flex-col z-50">
+    <div class="p-8 border-b border-white/5">
+        <h1 class="text-2xl font-serif text-white font-bold">2026<span class="text-gold-400">.Bible</span></h1>
+        <p class="text-[10px] mt-2 text-gray-500 uppercase tracking-widest">Architectural Reference</p>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 space-y-1 custom-scroll">
+        <a href="#basics" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">1. Fundering & Meta</a>
+        <a href="#lcp" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">2. Performance (LCP)</a>
+        <a href="#pwa" class="block px-4 py-2 text-xs font-medium text-gold-400 bg-white/5 rounded transition-colors border-l-2 border-gold-400">3. PWA & Offline</a>
+        <a href="#ai" class="block px-4 py-2 text-xs font-medium text-gold-400 bg-white/5 rounded transition-colors border-l-2 border-gold-400">4. AI Optimalisatie</a>
+        <a href="#security" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">5. Security (CSP)</a>
+        <a href="#privacy" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">6. Privacy & Embeds</a>
+        <a href="#seo" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">7. Advanced SEO</a>
+        <a href="#social" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">8. Social & Sharing</a>
+        <a href="#wcag" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">9. Accessibility</a>
+        <a href="#server" class="block px-4 py-2 text-xs font-medium hover:text-white hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-gold-400">10. Server & Ops</a>
+        <a href="#lighthouse" class="block px-4 py-2 text-xs font-medium text-white hover:bg-white/5 rounded transition-colors border-l-2 border-white">11. Lighthouse 100</a>
+    </div>
+</nav>
+
+<main class="lg:ml-80 flex-1 bg-[#030303] relative">
+
+    <header class="py-24 px-8 lg:px-16 border-b border-white/5 bg-gradient-to-br from-gray-900 to-black">
+        <h2 class="text-4xl lg:text-5xl font-serif text-white mb-6">De Gouden Standaard.</h2>
+        <p class="text-lg text-gray-400 max-w-3xl leading-relaxed">
+            Dit document overbrugt de kloof tussen code en strategie. Elk hoofdstuk bevat de architecturale context ("Waarom doen we dit?") gevolgd door de exacte technische implementatie voor 2026.
+        </p>
+    </header>
+
+    <section id="basics" class="py-20 px-8 lg:px-16 border-b border-white/5">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">01</span> De Fundering (Meta & Rendering)</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Voordat een pixel getoond wordt, moet de browser weten hoe hij de pagina moet interpreteren. In 2026 is de "rendering engine" (Blink/WebKit) strikter dan ooit.
+            </p>
+            <p>
+                Fouten in de `<head>` (zoals een ontbrekende `viewport` of verkeerde `charset`) zorgen voor een "layout thrashing" waarbij de pagina verspringt tijdens het laden. We definiëren hier ook de eigendom (Author) en basis SEO-waarden om E-E-A-T (Expertise, Authority, Trust) signalen aan Google door te geven.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">charset="UTF-8"</div><div class="decoder-desc">Moet binnen de eerste 1024 bytes van de HTML staan. Voorkomt dat de browser moet "gokken" naar de tekenset (beveiligingsrisico).</div></div>
+                <div class="decoder-row"><div class="decoder-code">viewport</div><div class="decoder-desc">Cruciaal voor responsive design. <code>initial-scale=1</code> dwingt een 1:1 pixel mapping af. <strong>Let op:</strong> Gebruik nooit `maximum-scale=1`, dat schendt WCAG (inzoomen).</div></div>
+                <div class="decoder-row"><div class="decoder-code">title</div><div class="decoder-desc">De belangrijkste SEO-tag. Structuur: <em>Pagina | Merk</em>. Houd dit uniek per URL.</div></div>
+                <div class="decoder-row"><div class="decoder-code">description</div><div class="decoder-desc">De "elevator pitch" in de zoekresultaten. Beïnvloedt de CTR (Click Through Rate), niet de ranking direct.</div></div>
+
+                <div class="decoder-row">
+                    <div class="decoder-code">format-detection</div>
+                    <div class="decoder-desc space-y-3">
+                        <p>Voorkomt dat iOS nummers (zoals ordernummers) blauw kleurt en klikbaar maakt, wat je design breekt.</p>
+
+                        <div class="p-3 bg-black/40 rounded border border-white/5 text-xs">
+                            <strong class="block text-gold-400 mb-1">Het Probleem</strong>
+                            iOS verandert willekeurige getallen in blauwe links. Met <code class="bg-white/10 px-1 rounded text-white">telephone=no</code> heb jij de controle terug.
+                        </div>
+
+                        <div>
+                            <strong class="block text-gold-400 mb-1">Hoe maak je dan wél een telefoonnummer?</strong>
+                            <p class="mb-2">Gebruik altijd de semantische <code class="bg-white/10 px-1 rounded text-white">tel:</code> link. Dit werkt op elk device.</p>
+
+                            <div class="bg-black/50 border border-white/10 rounded p-3 font-mono text-xs">
+                                <span class="text-gray-500">// GOED (Controle over kleur)</span><br>
+                                <span class="text-pink-400">&lt;a</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"tel:+3212345678"</span> <span class="text-blue-400">class</span>=<span class="text-violet-400">"text-white"</span><span class="text-pink-400">&gt;</span><br>
+                                &nbsp;&nbsp;012 34 56 78<br>
+                                <span class="text-pink-400">&lt;/a&gt;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-pink-400">&lt;head&gt;</span>
+  <span class="text-gray-500">&lt;!-- Technische basis --&gt;</span>
+  <span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">charset</span>=<span class="text-violet-400">"UTF-8"</span><span class="text-pink-400">&gt;</span>
+  <span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"viewport"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"width=device-width, initial-scale=1.0"</span><span class="text-pink-400">&gt;</span>
+
+  <span class="text-gray-500">&lt;!-- Content & Eigendom --&gt;</span>
+  <span class="text-pink-400">&lt;title&gt;</span>Services | BrandName<span class="text-pink-400">&lt;/title&gt;</span>
+  <span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"description"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"Wij bouwen de toekomst van het web."</span><span class="text-pink-400">&gt;</span>
+  <span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"author"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"BrandName Team"</span><span class="text-pink-400">&gt;</span>
+
+  <span class="text-gray-500">&lt;!-- UX Stabiliteit --&gt;</span>
+  <span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"format-detection"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"telephone=no"</span><span class="text-pink-400">&gt;</span>
+<span class="text-pink-400">&lt;/head&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="lcp" class="py-20 px-8 lg:px-16 border-b border-white/5 bg-panel">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">02</span> Performance (Core Web Vitals)</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Google beoordeelt je site op "Core Web Vitals". De belangrijkste graadmeter is <strong>LCP (Largest Contentful Paint)</strong>: hoe snel staat het grootste element (meestal de hero image) op het scherm?
+            </p>
+            <p>
+                De oude manier (gewoon een `<img>` tag) is niet meer genoeg. We moeten de browser *forceren* om de afbeelding prioriteit te geven boven CSS en JS. Ook moeten we lay-out verschuivingen (CLS) voorkomen door ruimte te reserveren voordat het plaatje geladen is.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">fetchpriority="high"</div><div class="decoder-desc">De "game changer". Vertelt de browser: "Dit plaatje is cruciaal. Start de download <strong>nu</strong>, zelfs als je nog bezig bent met scripts."</div></div>
+                <div class="decoder-row"><div class="decoder-code">loading="eager"</div><div class="decoder-desc">Standaard gedrag, maar expliciet toegevoegd. Waarom? Zodat geen enkele developer per ongeluk `lazy` toevoegt aan de Hero (wat de LCP sloopt).</div></div>
+                <div class="decoder-row"><div class="decoder-code">type="image/avif"</div><div class="decoder-desc">AVIF is de opvolger van WebP. Het ondersteunt HDR-kleuren en is vaak 30-50% kleiner dan JPEG.</div></div>
+                <div class="decoder-row"><div class="decoder-code">sizes="..."</div><div class="decoder-desc">Zonder dit downloadt een mobiel apparaat vaak de desktop-versie (4K). `sizes` vertelt de browser hoe breed het plaatje in de lay-out wordt, zodat hij de juiste bron kiest.</div></div>
+
+                <div class="decoder-row">
+                    <div class="decoder-code">Welke tag?</div>
+                    <div class="decoder-desc">
+                        <p class="mb-3 text-gold-400 font-medium">Samenvatting: Wanneer gebruik je wat?</p>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                            <tr class="border-b border-white/10 text-gray-300">
+                                <th class="py-2 pr-2 font-normal">Tag</th>
+                                <th class="py-2 pr-2 font-normal">Functie</th>
+                                <th class="py-2 font-normal">Gebruik 2026?</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr class="border-b border-white/5">
+                                <td class="py-2 font-mono text-pink-400">&lt;img&gt;</td>
+                                <td class="py-2">Toont het plaatje.</td>
+                                <td class="py-2 text-green-400">Altijd <span class="text-gray-500">(in picture)</span></td>
+                            </tr>
+                            <tr class="border-b border-white/5">
+                                <td class="py-2 font-mono text-pink-400">&lt;picture&gt;</td>
+                                <td class="py-2">AVIF/WebP logic.</td>
+                                <td class="py-2 text-green-400">Ja, voor snelheid.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 font-mono text-pink-400">&lt;figure&gt;</td>
+                                <td class="py-2">Betekenis + Tekst.</td>
+                                <td class="py-2 text-gold-400">Ja, voor context.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-pink-400">&lt;picture&gt;</span>
+  <span class="text-gray-500">&lt;!-- 1. Modernste formaat (AVIF) --&gt;</span>
+  <span class="text-pink-400">&lt;source</span> <span class="text-blue-400">srcset</span>=<span class="text-violet-400">"/img/hero.avif"</span> <span class="text-blue-400">type</span>=<span class="text-violet-400">"image/avif"</span><span class="text-pink-400">&gt;</span>
+  <span class="text-gray-500">&lt;!-- 2. Brede support (WebP) --&gt;</span>
+  <span class="text-pink-400">&lt;source</span> <span class="text-blue-400">srcset</span>=<span class="text-violet-400">"/img/hero.webp"</span> <span class="text-blue-400">type</span>=<span class="text-violet-400">"image/webp"</span><span class="text-pink-400">&gt;</span>
+
+  <span class="text-pink-400">&lt;img</span>
+    <span class="text-blue-400">src</span>=<span class="text-violet-400">"/img/hero.jpg"</span>
+    <span class="text-blue-400">alt</span>=<span class="text-violet-400">"Strategisch overleg"</span>
+
+    <span class="text-gray-500">&lt;!-- Layout Stability (CLS) --&gt;</span>
+    <span class="text-blue-400">width</span>=<span class="text-violet-400">"1200"</span> <span class="text-blue-400">height</span>=<span class="text-violet-400">"600"</span>
+
+    <span class="text-gray-500">&lt;!-- Speed (LCP) --&gt;</span>
+    <span class="text-blue-400">fetchpriority</span>=<span class="text-violet-400">"high"</span>
+    <span class="text-blue-400">loading</span>=<span class="text-violet-400">"eager"</span>
+    <span class="text-blue-400">decoding</span>=<span class="text-violet-400">"async"</span>
+
+    <span class="text-blue-400">class</span>=<span class="text-violet-400">"w-full h-auto"</span>
+  <span class="text-pink-400">&gt;</span>
+<span class="text-pink-400">&lt;/picture&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="pwa" class="py-20 px-8 lg:px-16 border-b border-white/5">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">03</span> PWA & Offline Experience</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> In 2026 vervaagt de grens tussen websites en apps. Gebruikers verwachten dat een site werkt, zelfs bij slecht bereik (in de trein of lift).
+            </p>
+            <p>
+                Een <strong>Service Worker</strong> fungeert als een netwerk-proxy: hij kan verzoeken afvangen en gecachte bestanden serveren als het internet wegvalt. De <strong>Manifest file</strong> zorgt ervoor dat je site "installeerbaar" is op het startscherm, zonder app store.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">manifest.json</div><div class="decoder-desc">JSON-configuratiebestand. Bepaalt de naam, iconen en kleuren van je "app" als deze wordt geïnstalleerd.</div></div>
+                <div class="decoder-row"><div class="decoder-code">display: "standalone"</div><div class="decoder-desc">Verwijdert de browserbalk (URL balk) en navigatieknoppen, waardoor de site voelt als een native applicatie.</div></div>
+                <div class="decoder-row"><div class="decoder-code">Service Worker</div><div class="decoder-desc">Een apart JavaScript-proces. Essentieel voor offline caching en push notificaties.</div></div>
+                <div class="decoder-row"><div class="decoder-code">theme_color</div><div class="decoder-desc">Zorgt dat de statusbalk van de telefoon (waar de batterij/tijd staat) meekleurt met jouw branding.</div></div>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <div class="px-4 py-2 border-b border-white/5 text-[10px] text-gray-500">manifest.json</div>
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200">{
+  "name": "BrandName App",
+  "short_name": "Brand",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020202",
+  "theme_color": "#D4AF37",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}</pre>
+                </div>
+                <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <div class="px-4 py-2 border-b border-white/5 text-[10px] text-gray-500">HTML Head & JS</div>
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-pink-400">&lt;link</span> <span class="text-blue-400">rel</span>=<span class="text-violet-400">"manifest"</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"/manifest.json"</span><span class="text-pink-400">&gt;</span>
+
+<span class="text-pink-400">&lt;script&gt;</span>
+  <span class="text-gray-500">// Registreer de proxy voor offline support</span>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+<span class="text-pink-400">&lt;/script&gt;</span></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ai" class="py-20 px-8 lg:px-16 border-b border-white/5 bg-panel">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">04</span> AI & LLM Optimalisatie</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Zoekgedrag verschuift van Google naar LLM's (ChatGPT, Perplexity). Jouw website wordt niet meer alleen door mensen gelezen, maar ook "gegeten" door AI.
+            </p>
+            <p>
+                Optimalisatie betekent hier: <strong>Semantische Duidelijkheid</strong>. Zorg dat de AI het onderscheid snapt tussen je kerninhoud (artikel) en ruis (navigatie, footer). We gebruiken `data-nosnippet` om te voorkomen dat AI saaie juridische tekst gebruikt als samenvatting van je bedrijf.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">data-nosnippet</div><div class="decoder-desc">Een Google/AI attribuut. Tekst hierin wordt <strong>genegeerd</strong> bij het maken van zoekresultaat-snippets of AI-samenvattingen. Ideaal voor cookie-teksten.</div></div>
+                <div class="decoder-row"><div class="decoder-code">max-snippet:-1</div><div class="decoder-desc">Geeft zoekmachines toestemming om lange, rijke fragmenten te tonen (in plaats van af te kappen). Goed voor voice search en chat-antwoorden.</div></div>
+                <div class="decoder-row"><div class="decoder-code">&lt;article&gt;</div><div class="decoder-desc">Semantische HTML is de taal van AI. Door je hoofdinhoud in een `article` te zetten, weet de bot: "Dit is wat telt".</div></div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-gray-500">&lt;!-- 1. Bot instructies (Head) --&gt;</span>
+<span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"robots"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"index, follow, max-snippet:-1, max-image-preview:large"</span><span class="text-pink-400">&gt;</span>
+
+<span class="text-gray-500">&lt;!-- 2. Content Structuur (Body) --&gt;</span>
+<span class="text-pink-400">&lt;article&gt;</span>
+  <span class="text-pink-400">&lt;h1&gt;</span>Onze Missie<span class="text-pink-400">&lt;/h1&gt;</span>
+  <span class="text-pink-400">&lt;p&gt;</span>Dit is de unieke content die AI moet begrijpen en samenvatten.<span class="text-pink-400">&lt;/p&gt;</span>
+<span class="text-pink-400">&lt;/article&gt;</span>
+
+<span class="text-gray-500">&lt;!-- 3. Verberg ruis voor AI/Snippets --&gt;</span>
+<span class="text-pink-400">&lt;div</span> <span class="text-blue-400">data-nosnippet</span><span class="text-pink-400">&gt;</span>
+  <span class="text-pink-400">&lt;p&gt;</span>© 2026 BrandName. KvK 12345678. Algemene voorwaarden.<span class="text-pink-400">&lt;/p&gt;</span>
+<span class="text-pink-400">&lt;/div&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="security" class="py-20 px-8 lg:px-16 border-b border-white/5">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">05</span> Security Headers (CSP)</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Het internet is een vijandige omgeving. "Cross-Site Scripting" (XSS) is nog steeds aanval nummer één: een hacker injecteert code via een formulier of URL om data van je bezoekers te stelen.
+            </p>
+            <p>
+                <strong>Content Security Policy (CSP)</strong> is je firewall in de browser. Het is een witte lijst: "Laad alleen scripts van mij en Google Analytics, blokkeer de rest." Zonder deze header is je site in 2026 feitelijk onbeveiligd.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">default-src 'self'</div><div class="decoder-desc">De basisregel: Blokkeer ALLES, tenzij het van mijn eigen domein ('self') komt.</div></div>
+                <div class="decoder-row"><div class="decoder-code">img-src ... data:</div><div class="decoder-desc">Staat afbeeldingen toe van HTTPS-bronnen en base64 (data-uri's, vaak gebruikt door icons).</div></div>
+                <div class="decoder-row"><div class="decoder-code">script-src ...</div><div class="decoder-desc">De belangrijkste regel. Hier whitelist je externe tools (Analytics, Chatbots). Probeer `unsafe-inline` te vermijden, maar voor marketing sites is het vaak noodzakelijk kwaad.</div></div>
+                <div class="decoder-row"><div class="decoder-code">upgrade-insecure...</div><div class="decoder-desc">Forceert de browser om HTTP links in de code automatisch als HTTPS te laden. Voorkomt "Mixed Content" waarschuwingen.</div></div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">http-equiv</span>=<span class="text-violet-400">"Content-Security-Policy"</span>
+  <span class="text-blue-400">content</span>=<span class="text-violet-400">"
+    default-src 'self';
+
+    img-src 'self' https: data:;
+
+    script-src 'self' 'unsafe-inline' https://www.googletagmanager.com;
+
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+
+    connect-src 'self' https://region1.google-analytics.com;
+
+    upgrade-insecure-requests;
+  "</span>
+<span class="text-pink-400">&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="privacy" class="py-20 px-8 lg:px-16 border-b border-white/5 bg-panel">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">06</span> Privacy & Embeds</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Privacy compliance (GDPR/AVG) gaat verder dan een cookiebanner. Het gaat over dataminimalisatie in je architectuur.
+            </p>
+            <p>
+                Een veelvoorkomend lek is de "Referrer". Als een gebruiker op jouw site klikt naar een externe partner, stuurt de browser standaard de hele URL mee (bv. `mijn.be/reset-password?token=123`). Dat is een datalek. We lossen dit op met headers. Ook gebruiken we "No-Cookie" varianten van embeds zoals YouTube.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">Referrer Policy</div><div class="decoder-desc">`strict-origin-when-cross-origin`: Als je naar een andere site linkt, zien zij alleen `jouwdomein.be`, niet de specifieke pagina of URL-parameters.</div></div>
+                <div class="decoder-row"><div class="decoder-code">youtube-nocookie</div><div class="decoder-desc">Speciaal domein van Google. Plaatst GEEN tracking cookies op het apparaat van de bezoeker totdat ze daadwerkelijk op play klikken.</div></div>
+                <div class="decoder-row"><div class="decoder-code">loading="lazy"</div><div class="decoder-desc">Privacy + Performance. De connectie met Google's servers wordt pas gemaakt als de gebruiker naar de video scrolt.</div></div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-gray-500">&lt;!-- 1. Dataminimalisatie Header --&gt;</span>
+<span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"referrer"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"strict-origin-when-cross-origin"</span><span class="text-pink-400">&gt;</span>
+
+<span class="text-gray-500">&lt;!-- 2. Privacy-first Embed --&gt;</span>
+<span class="text-pink-400">&lt;iframe</span>
+  <span class="text-blue-400">src</span>=<span class="text-violet-400">"https://www.youtube-nocookie.com/embed/XYZ"</span>
+  <span class="text-blue-400">title</span>=<span class="text-violet-400">"Product Demo"</span>
+  <span class="text-blue-400">loading</span>=<span class="text-violet-400">"lazy"</span>
+  <span class="text-blue-400">frameborder</span>=<span class="text-violet-400">"0"</span>
+<span class="text-pink-400">&gt;</span><span class="text-pink-400">&lt;/iframe&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="seo" class="py-20 px-8 lg:px-16 border-b border-white/5">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">07</span> Advanced SEO & Internationalisatie</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Voor sites in België is meertaligheid een technische uitdaging. Als je een NL-BE en een NL-NL site hebt, ziet Google dit als "Duplicate Content" tenzij je <strong>hreflang</strong> gebruikt.
+            </p>
+            <p>
+                Daarnaast is <strong>Structured Data (JSON-LD)</strong> niet meer optioneel. Dit is hoe je communiceert met de "Knowledge Graph" van Google. Hiermee vertel je expliciet: "Wij zijn een Organisatie, dit is ons logo, en dit zijn onze sociale profielen."
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">canonical</div><div class="decoder-desc">De "master copy". Zelfs als de URL `?source=facebook` bevat, vertelt deze tag aan Google dat de waarde moet worden toegekend aan de schone URL.</div></div>
+                <div class="decoder-row"><div class="decoder-code">hreflang</div><div class="decoder-desc">Koppelt taalversies. `x-default` is de fallback voor gebruikers die geen van de aangeboden talen spreken (bv. een bezoeker uit Japan).</div></div>
+                <div class="decoder-row"><div class="decoder-code">@type: Organization</div><div class="decoder-desc">Schema.org syntax. Dit zorgt ervoor dat je bedrijfsinformatie rechts in Google verschijnt (Knowledge Panel).</div></div>
+                <div class="decoder-row"><div class="decoder-code">sameAs</div><div class="decoder-desc">Een lijst van je officiële sociale profielen. Google gebruikt dit om je autoriteit en echtheid te verifiëren.</div></div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-gray-500">&lt;!-- Routing --&gt;</span>
+<span class="text-pink-400">&lt;link</span> <span class="text-blue-400">rel</span>=<span class="text-violet-400">"canonical"</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"https://brand.be/nl/"</span> <span class="text-pink-400">/&gt;</span>
+<span class="text-pink-400">&lt;link</span> <span class="text-blue-400">rel</span>=<span class="text-violet-400">"alternate"</span> <span class="text-blue-400">hreflang</span>=<span class="text-violet-400">"nl-BE"</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"https://brand.be/nl/"</span> <span class="text-pink-400">/&gt;</span>
+<span class="text-pink-400">&lt;link</span> <span class="text-blue-400">rel</span>=<span class="text-violet-400">"alternate"</span> <span class="text-blue-400">hreflang</span>=<span class="text-violet-400">"fr-BE"</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"https://brand.be/fr/"</span> <span class="text-pink-400">/&gt;</span>
+<span class="text-pink-400">&lt;link</span> <span class="text-blue-400">rel</span>=<span class="text-violet-400">"alternate"</span> <span class="text-blue-400">hreflang</span>=<span class="text-violet-400">"x-default"</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"https://brand.be/en/"</span> <span class="text-pink-400">/&gt;</span>
+
+<span class="text-gray-500">&lt;!-- Knowledge Graph --&gt;</span>
+<span class="text-pink-400">&lt;script</span> <span class="text-blue-400">type</span>=<span class="text-violet-400">"application/ld+json"</span><span class="text-pink-400">&gt;</span>
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "BrandName",
+  "url": "https://brand.be",
+  "logo": "https://brand.be/logo.png",
+  "sameAs": ["https://linkedin.com/company/brand"]
+}
+<span class="text-pink-400">&lt;/script&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="social" class="py-20 px-8 lg:px-16 border-b border-white/5 bg-panel">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">08</span> Social Media & Favicons</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Wanneer iemand je link deelt op WhatsApp, Slack of LinkedIn, bepaalt de "preview card" of er geklikt wordt. Zonder <strong>Open Graph</strong> tags is je link een saai, grijs blok tekst.
+            </p>
+            <p>
+                Ook favicons zijn complexer geworden. We gebruiken nu SVG's voor haarscherpe weergave op retina-schermen en speciale icoontjes voor wanneer gebruikers je site als "app" op hun homescreen zetten.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">og:image:width</div><div class="decoder-desc"><strong>Essentieel voor WhatsApp.</strong> Zonder de dimensies te specificeren, laden chat-apps de preview-afbeelding vaak niet de eerste keer omdat ze de bestandsgrootte niet weten.</div></div>
+                <div class="decoder-row"><div class="decoder-code">twitter:card</div><div class="decoder-desc">Gebruik `summary_large_image`. Dit zorgt ervoor dat je afbeelding de volledige breedte van de tijdlijn op X (Twitter) inneemt, wat veel meer opvalt.</div></div>
+                <div class="decoder-row"><div class="decoder-code">favicon.svg</div><div class="decoder-desc">De moderne standaard. SVG's zijn vectorbestanden: oneindig schaalbaar en minuscuul in bestandsgrootte.</div></div>
+                <div class="decoder-row"><div class="decoder-code">theme-color</div><div class="decoder-desc">Kleurt de browserbalk (address bar) op mobiel mee met je merk. Geeft een gepolijste, app-achtige look.</div></div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">property</span>=<span class="text-violet-400">"og:image"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"https://site.be/og.jpg"</span><span class="text-pink-400">&gt;</span>
+<span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">property</span>=<span class="text-violet-400">"og:image:width"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"1200"</span><span class="text-pink-400">&gt;</span>
+<span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">property</span>=<span class="text-violet-400">"og:image:height"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"630"</span><span class="text-pink-400">&gt;</span>
+<span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"twitter:card"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"summary_large_image"</span><span class="text-pink-400">&gt;</span>
+
+<span class="text-gray-500">&lt;!-- Modern Favicon Stack --&gt;</span>
+<span class="text-pink-400">&lt;link</span> <span class="text-blue-400">rel</span>=<span class="text-violet-400">"icon"</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"/icon.svg"</span> <span class="text-blue-400">type</span>=<span class="text-violet-400">"image/svg+xml"</span><span class="text-pink-400">&gt;</span>
+<span class="text-pink-400">&lt;link</span> <span class="text-blue-400">rel</span>=<span class="text-violet-400">"apple-touch-icon"</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"/apple-icon.png"</span><span class="text-pink-400">&gt;</span>
+<span class="text-pink-400">&lt;meta</span> <span class="text-blue-400">name</span>=<span class="text-violet-400">"theme-color"</span> <span class="text-blue-400">content</span>=<span class="text-violet-400">"#D4AF37"</span><span class="text-pink-400">&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="wcag" class="py-20 px-8 lg:px-16 border-b border-white/5">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">09</span> Accessibility (WCAG)</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Met de <em>European Accessibility Act (2025)</em> is toegankelijkheid wettelijk verplicht. Maar het is ook gewoon goed design.
+            </p>
+            <p>
+                Schermlezers (gebruikt door blinden) zien geen visuele context. Als een invulveld rood wordt, zien zij dat niet. We moeten programmatisch (via ARIA-attributen) de verbinding leggen tussen het inputveld en de foutmelding. Ook "Skip Links" zijn cruciaal voor mensen die navigeren met een toetsenbord.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">sr-only</div><div class="decoder-desc">"Screen Reader Only". Een CSS-techniek om elementen visueel te verbergen, maar wel voor te laten lezen. Gebruikt voor Skip Links en labels.</div></div>
+                <div class="decoder-row"><div class="decoder-code">autocomplete</div><div class="decoder-desc">Verplicht voor WCAG 2.1. Stelt browsers en password managers in staat om velden automatisch in te vullen.</div></div>
+                <div class="decoder-row"><div class="decoder-code">aria-describedby</div><div class="decoder-desc">De programmatische koppeling. Vertelt de screenreader: "De uitleg/foutmelding voor dit veld staat in het element met ID 'email-error'".</div></div>
+                <div class="decoder-row"><div class="decoder-code">role="alert"</div><div class="decoder-desc">Zodra dit element verschijnt (bijv. na een foute submit), onderbreekt de screenreader direct zijn verhaal om deze belangrijke boodschap om te roepen.</div></div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-gray-500">&lt;!-- Skip Link (zichtbaar bij TAB) --&gt;</span>
+<span class="text-pink-400">&lt;a</span> <span class="text-blue-400">href</span>=<span class="text-violet-400">"#main"</span> <span class="text-blue-400">class</span>=<span class="text-violet-400">"sr-only focus:not-sr-only focus:p-4 bg-white text-black"</span><span class="text-pink-400">&gt;</span>
+  Ga naar inhoud
+<span class="text-pink-400">&lt;/a&gt;</span>
+
+<span class="text-gray-500">&lt;!-- Toegankelijk Formulier --&gt;</span>
+<span class="text-pink-400">&lt;label</span> <span class="text-blue-400">for</span>=<span class="text-violet-400">"email"</span><span class="text-pink-400">&gt;</span>Email<span class="text-pink-400">&lt;/label&gt;</span>
+<span class="text-pink-400">&lt;input</span>
+  <span class="text-blue-400">id</span>=<span class="text-violet-400">"email"</span>
+  <span class="text-blue-400">autocomplete</span>=<span class="text-violet-400">"email"</span>
+  <span class="text-blue-400">aria-describedby</span>=<span class="text-violet-400">"email-error"</span>
+<span class="text-pink-400">&gt;</span>
+
+<span class="text-gray-500">&lt;!-- Foutmelding --&gt;</span>
+<span class="text-pink-400">&lt;p</span> <span class="text-blue-400">id</span>=<span class="text-violet-400">"email-error"</span> <span class="text-blue-400">role</span>=<span class="text-violet-400">"alert"</span> <span class="text-blue-400">class</span>=<span class="text-violet-400">"text-red-500"</span><span class="text-pink-400">&gt;</span>
+  Ongeldig adres.
+<span class="text-pink-400">&lt;/p&gt;</span></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="server" class="py-20 px-8 lg:px-16 border-b border-white/5 bg-panel">
+        <h3 class="text-2xl text-white font-serif mb-6 flex items-center gap-3"><span class="text-gold-400 font-mono text-sm border border-gold-400/30 px-2 py-1 rounded">10</span> Server & Operations</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p class="mb-4">
+                <strong>Context:</strong> Veel optimalisaties zijn sneller op server-niveau dan in je code. Waarom een plugin gebruiken voor redirects als Apache het in milliseconden kan?
+            </p>
+            <p>
+                Hier configureren we ook de verdediging tegen AI-scrapers (GPTBot) die je bandbreedte en content opslurpen. Daarnaast is <strong>Email Deliverability</strong> (SPF/DKIM/DMARC) cruciaal: zonder deze DNS-records belanden de transactie-mails van je website rechtstreeks in de spam.
+            </p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-12">
+            <div class="bg-surface rounded-xl border border-white/10 p-6">
+                <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 border-b border-white/10 pb-2">Code Decoder</h4>
+                <div class="decoder-row"><div class="decoder-code">GPTBot Disallow</div><div class="decoder-desc">Specifiek commando in `robots.txt` om OpenAI te blokkeren. Beschermt je IP en bandbreedte.</div></div>
+                <div class="decoder-row"><div class="decoder-code">ErrorDocument 410</div><div class="decoder-desc">Statuscode "Gone". Vertelt Google dat een pagina definitief weg is en *nooit* meer terugkomt. Dit zorgt dat Google de pagina veel sneller uit de index haalt dan bij een 404.</div></div>
+                <div class="decoder-row"><div class="decoder-code">mod_expires</div><div class="decoder-desc">Browser Caching. Hiermee vertel je de browser van de gebruiker: "Dit logo verandert nooit, bewaar het een jaar lang lokaal."</div></div>
+                <div class="decoder-row"><div class="decoder-code">SPF Record</div><div class="decoder-desc">Een DNS-regel die zegt: "Alleen Google Mail en mijn Server IP mogen mailen namens mijn domein. De rest is fraude."</div></div>
+            </div>
+            <div class="bg-obsidian border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                    <pre class="p-6 text-xs font-mono leading-relaxed overflow-x-auto code-block text-blue-200"><span class="text-com"># 1. Block AI Scrapers (robots.txt)</span>
+User-agent: GPTBot
+Disallow: /
+User-agent: CCBot
+Disallow: /
+
+<span class="text-com"># 2. Server Config (.htaccess)</span>
+ErrorDocument 410 /410.html
+
+&lt;IfModule mod_expires.c&gt;
+  ExpiresActive On
+  <span class="text-com"># Cache images voor 1 jaar</span>
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+&lt;/IfModule&gt;
+
+<span class="text-com">; 3. DNS Zone File (Email Trust)</span>
+@ IN TXT "v=spf1 include:_spf.google.com ip4:1.2.3.4 -all"
+_dmarc IN TXT "v=DMARC1; p=reject; rua=mailto:admin@site.be"</pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="lighthouse" class="py-20 px-8 lg:px-16 mb-20">
+        <h3 class="text-2xl text-white font-serif mb-8 flex items-center gap-3"><span class="text-white border border-white/30 px-2 py-1 rounded text-sm font-mono">11</span> Lighthouse Strategy (100/100)</h3>
+
+        <div class="mb-10 max-w-4xl text-sm leading-7 text-gray-400 border-l-2 border-white/10 pl-6">
+            <p>
+                Een score van 100 is geen toeval, maar een optelsom van alle voorgaande hoofdstukken. Hier zie je hoe de technieken samenkomen in de 4 meetbare pijlers van Google.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+
+            <div class="bg-surface p-8 rounded-xl border border-white/5 hover:border-green-500/30 transition-colors group">
+                <div class="flex items-center justify-between mb-6">
+                    <h4 class="text-green-400 font-serif text-xl">I. Performance</h4>
+                    <span class="text-xs font-mono bg-green-900/20 text-green-400 px-2 py-1 rounded">Critical</span>
+                </div>
+                <div class="space-y-6">
+                    <div>
+                        <strong class="text-white text-sm block mb-1">LCP (Largest Contentful Paint) < 2.5s</strong>
+                        <p class="text-xs mb-2 text-gray-500">Het grootste element moet onmiddellijk zichtbaar zijn.</p>
+                        <div class="bg-black/40 p-3 rounded border border-white/5 font-mono text-[10px] text-blue-200">
+                            <span class="text-gray-500">// Fix:</span><br>
+                            &lt;img <span class="text-violet-400">fetchpriority</span>="high" <span class="text-violet-400">loading</span>="eager" ...&gt;
+                        </div>
+                    </div>
+                    <div>
+                        <strong class="text-white text-sm block mb-1">CLS (Cumulative Layout Shift) < 0.1</strong>
+                        <p class="text-xs mb-2 text-gray-500">Voorkom verspringen. Reserveer ruimte.</p>
+                        <div class="bg-black/40 p-3 rounded border border-white/5 font-mono text-[10px] text-blue-200">
+                            <span class="text-gray-500">// Fix:</span><br>
+                            &lt;img <span class="text-violet-400">width</span>="1200" <span class="text-violet-400">height</span>="600" ...&gt;
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface p-8 rounded-xl border border-white/5 hover:border-gold-400/30 transition-colors group">
+                <div class="flex items-center justify-between mb-6">
+                    <h4 class="text-gold-400 font-serif text-xl">II. Accessibility</h4>
+                    <span class="text-xs font-mono bg-yellow-900/20 text-gold-400 px-2 py-1 rounded">Legal</span>
+                </div>
+                <div class="space-y-4 text-sm">
+                    <div>
+                        <strong class="text-white text-sm block mb-1">Contrast</strong>
+                        <p class="text-xs text-gray-500">Tekst moet leesbaar zijn (ratio 4.5:1). Vermijd lichtgrijs op wit.</p>
+                    </div>
+                    <div>
+                        <strong class="text-white text-sm block mb-1">Semantiek</strong>
+                        <ul class="text-xs text-gray-500 list-disc list-inside">
+                            <li>Elke `img` heeft `alt="..."`.</li>
+                            <li>Elke `button` heeft tekst of `aria-label`.</li>
+                            <li>Inputs hebben gekoppelde `label` tags.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface p-8 rounded-xl border border-white/5 hover:border-blue-400/30 transition-colors group">
+                <div class="flex items-center justify-between mb-6">
+                    <h4 class="text-blue-400 font-serif text-xl">III. Best Practices</h4>
+                    <span class="text-xs font-mono bg-blue-900/20 text-blue-400 px-2 py-1 rounded">Health</span>
+                </div>
+                <ul class="space-y-4 text-sm">
+                    <li class="flex gap-3">
+                        <span class="text-blue-400 font-bold">Security</span>
+                        <span class="text-gray-500">HTTPS (HSTS) en CSP headers zijn actief. Geen mixed content.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-blue-400 font-bold">Console</span>
+                        <span class="text-gray-500">Geen rode errors in de browser console bij laden.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-blue-400 font-bold">Images</span>
+                        <span class="text-gray-500">Afbeeldingen worden getoond in correcte verhouding (geen stretching).</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-surface p-8 rounded-xl border border-white/5 hover:border-pink-400/30 transition-colors group">
+                <div class="flex items-center justify-between mb-6">
+                    <h4 class="text-pink-400 font-serif text-xl">IV. SEO</h4>
+                    <span class="text-xs font-mono bg-pink-900/20 text-pink-400 px-2 py-1 rounded">Discovery</span>
+                </div>
+                <ul class="space-y-4 text-sm">
+                    <li class="flex gap-3">
+                        <span class="text-pink-400 font-bold">Mobiel</span>
+                        <span class="text-gray-500">Viewport tag is correct. Tap targets zijn minimaal 48x48px.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-pink-400 font-bold">Meta</span>
+                        <span class="text-gray-500">Title en Meta Description zijn aanwezig en gevuld.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-pink-400 font-bold">Status</span>
+                        <span class="text-gray-500">Pagina geeft status 200 OK en is niet geblokkeerd door robots.txt.</span>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+</body>
+</html>
